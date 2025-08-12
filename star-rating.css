@@ -1,0 +1,115 @@
+/* ===========================================
+   Star Rating (Hover Fill + Tooltip + Click Bounce)
+   Target: .c-pwa-review-stars-input__icon
+   Authoring notes:
+   - Uses existing DS tokens where available
+   - Requires state classes from logic layer (see Dev Notes)
+   =========================================== */
+
+:root {
+  /* Colors: fall back to safe values if tokens absent */
+  --star-fill: var(--write-review-star-fill-full, #ffb400);
+  --star-empty: var(--write-review-star-fill-empty, transparent);
+  --star-stroke: var(--write-review-star-stroke, #c7c7c7);
+
+  /* Timing & easing */
+  --ease: ease-out;
+  --fill-duration: 500ms;   /* hover fill duration */
+  --fill-stagger: 20ms;     /* 20ms between stars on hover */
+  --bounce-total: 502ms;    /* 200 + 1 + 150 + 1 + 150 */
+  --tip-duration: 150ms;    /* tooltip in/out */
+}
+
+/* Base star (existing class) */
+.c-pwa-review-stars-input__icon {
+  width: 39px;
+  height: 38px;
+  margin-right: 10px;
+  fill: var(--star-empty);
+  stroke: var(--star-stroke);
+  stroke-width: 3px;
+  transform-origin: center;
+  transition:
+    fill var(--fill-duration) var(--ease),
+    stroke var(--fill-duration) var(--ease);
+  /* Stagger is driven by per-item --i (0-based) */
+  transition-delay: calc(var(--i, 0) * var(--fill-stagger));
+}
+
+/* Hover/preview state (apply to stars 1..N where N = hovered index) */
+.c-pwa-review-stars-input__icon.is-lit {
+  fill: var(--star-fill);
+  stroke: var(--star-fill);
+}
+
+/* Selected state (after click) — used for click bounce on stars 1..value */
+.c-pwa-review-stars-input__icon.is-selected {
+  animation: c-pwa-star-bounce var(--bounce-total) var(--ease) both;
+}
+
+/* Bounce keyframes per spec:
+   - Scale up to 1.1 (200ms), hold 1ms
+   - Scale down to 0.7 (150ms), hold 1ms
+   - Return to 1.0 (150ms)
+*/
+@keyframes c-pwa-star-bounce {
+  0%      { transform: scale(1.00); }
+  39.84%  { transform: scale(1.10); }  /* ≈200ms of 502ms */
+  40.04%  { transform: scale(1.10); }  /* ~1ms hold */
+  69.92%  { transform: scale(0.70); }  /* +150ms */
+  70.12%  { transform: scale(0.70); }  /* ~1ms hold */
+  100%    { transform: scale(1.00); }  /* +150ms */
+}
+
+/* ----- Tooltip ----- */
+/* Wrap each star in this container and render a tooltip element as a sibling */
+.c-pwa-review-stars-input__icon-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.c-pwa-review-stars-input__tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translate(-50%, 6px);
+  padding: 4px 8px;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #fff;
+  background: rgba(0,0,0,.9);
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--tip-duration) var(--ease),
+    transform var(--tip-duration) var(--ease);
+  /* small caret */
+}
+.c-pwa-review-stars-input__tooltip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  transform: translateX(-50%);
+  border-width: 4px 4px 0 4px;
+  border-style: solid;
+  border-color: rgba(0,0,0,.9) transparent transparent transparent;
+}
+
+/* Show tooltip on hovered star’s wrapper */
+.c-pwa-review-stars-input__icon-wrap.show-tooltip
+  .c-pwa-review-stars-input__tooltip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ----- Reduced motion ----- */
+@media (prefers-reduced-motion: reduce) {
+  .c-pwa-review-stars-input__icon,
+  .c-pwa-review-stars-input__tooltip {
+    transition: none !important;
+    animation: none !important;
+  }
+}
