@@ -1,0 +1,73 @@
+:root {
+  --ease: ease-out;
+  --pulse-total: 602ms; /* 300 + 1 + 150 + 1 + 150 */
+
+  --toast-in: 300ms;
+  --toast-stay: 2500ms;
+  --toast-out: 300ms;
+  --toast-delay: 300ms;
+}
+
+/* ===== Base heart styles ===== */
+.c-pwa-hearting-overlay__icon {
+  width: 13px;
+  height: 11px;
+  line-height: 0;
+  cursor: pointer;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  background-image: url('/path/to/heart-outline.svg'); /* default outline icon */
+  transform-origin: center;
+  transition: background-image 0.3s var(--ease);
+}
+
+/* Hover state: change outline color (use hover image if you have one) */
+.c-pwa-hearting-overlay__icon:hover {
+  background-image: url('/path/to/heart-outline-hover.svg'); /* outline in hover color */
+}
+
+/* Liked state: pulse + filled heart */
+.c-pwa-hearting-overlay__icon.is-liked {
+  background-image: url('/path/to/heart-filled.svg'); /* filled heart icon */
+  animation: like-pulse var(--pulse-total) var(--ease) both;
+}
+
+/* Pulse animation */
+@keyframes like-pulse {
+  0%   { transform: scale(1.00); }
+  50%  { transform: scale(1.19); }  /* +300ms */
+  50.2%{ transform: scale(1.19); }  /* 1ms hold */
+  75%  { transform: scale(0.70); }  /* +150ms */
+  75.2%{ transform: scale(0.70); }  /* 1ms hold */
+  100% { transform: scale(1.00); }  /* +150ms */
+}
+
+/* ===== Toast ===== */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translate(-50%, 100%);
+  opacity: 0;
+  pointer-events: none;
+  background: #111;
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+}
+
+.toast.toast--show {
+  animation: toast-in-out calc(var(--toast-in) + var(--toast-stay) + var(--toast-out))
+             var(--ease) both;
+  animation-delay: var(--toast-delay);
+}
+
+@keyframes toast-in-out {
+  0%    { transform: translate(-50%, 100%); opacity: 0; }
+  9.68% { transform: translate(-50%, 0%);   opacity: 1; }
+  90.32%{ transform: translate(-50%, 0%);   opacity: 1; }
+  100%  { transform: translate(-50%, 0%);   opacity: 0; }
+}
